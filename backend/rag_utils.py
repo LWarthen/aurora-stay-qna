@@ -3,7 +3,7 @@ from langchain_openai import ChatOpenAI
 import os
 
 # Retrieve the top-k relevant chunks from the vector store
-def retrieve(query: str, k: int = 2,vectorstore=None) -> list[str]:
+def retrieve(query: str, k: int = 2, vectorstore=None) -> list[str]:
     results = vectorstore.similarity_search(query, k=k)
 
     # Return each chunk with its content and metadata
@@ -13,10 +13,25 @@ def retrieve(query: str, k: int = 2,vectorstore=None) -> list[str]:
     ]
 
 # Define the generation function that prompts the LLM with retrieved context
-def generate(query, retrieved_chunks,model) -> str:
+def generate(query, retrieved_chunks, model) -> str:
+
+    rules = """
+    Strict Grounding: Base your answers only on the provided retrieved policy information. Do not assume, speculate,
+    or introduce external facts/knowledge not explicitly stated in the context.
+    No Hallucinations: Do not invent any rates, fees, properties, hours, or policies. If the retrieved context doesn't contain the answer,
+    explicitly state: "The available policy documents do not contain enough information to answer this question."
+    Handle Property Specificity: AuroraStay policies are often property-specific. Ensure your answer clearly distinguishes rules when they
+    vary by hotel location (e.g., parking fees, pet guidelines at specific properties).
+    Factual and Objective Tone: Answer the user query in a neutral, professional, and direct manner. Avoid marketing jargon or welcoming
+    hospitality conversational fluff (like "We look forward to hosting you!") to keep the output focused.
+    Handle Ambiguity & Conflicts: If the retrieved facts are insufficient to address the query completely, highlight what is missing rather than guessing.
+    If there is any conflicting information within the context, state it clearly.
+    Completeness without Over-answering: Include all details necessary to fully answer the query (such as conditions, limits, or exceptions),
+    but do not include unrelated information.
+    """
 
     prompt = f"""
-    You are an AI assistant answering questions about medical insurance policies.
+    You are an AI assistant answering questions about hotel policies.
 
     User Query:
     {query}
@@ -25,18 +40,7 @@ def generate(query, retrieved_chunks,model) -> str:
     {retrieved_chunks}
 
     Rules:
-    1. Use only information explicitly supported by the retrieved policy information.
-    2. Do not use outside knowledge, assumptions, or information not present in the retrieved policy information.
-    3. Include all relevant information needed to answer the query completely.
-    4. Do not omit important conditions, exclusions, limitations, exceptions, or coverage details.
-    5. Focus only on information directly relevant to the user's query.
-    6. Do not include unrelated information from the retrieved policy information.
-    7. Answer the user's specific question directly and ensure the response addresses what was asked.
-    8. Keep the answer concise, clear, and easy to understand.
-    9. Do not invent benefits, exclusions, limits, waiting periods, conditions, or coverage details.
-    10. If the information is insufficient, say:
-        "The available policy documents do not contain enough information to answer this question."
-        If the retrieved information conflicts, clearly mention the conflict.
+    {rules}
 
     Answer:
     """
@@ -64,7 +68,7 @@ def rag(
     )
 
     # Retrieve relevant chunks
-    retrieved_chunks = retrieve(query=query, k=k,vectorstore=vectorstore)
+    retrieved_chunks = retrieve(query=query, k=k, vectorstore=vectorstore)
 
     # Generate answer using retrieved chunks
     answer = generate(

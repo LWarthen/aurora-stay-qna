@@ -7,8 +7,8 @@ import requests
 # Configuration
 # ---------------------------------------------------------
 
-BACKEND_URL = "http://localhost:7860"
 
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:7860")
 
 # ---------------------------------------------------------
 # Page configuration

@@ -16,14 +16,14 @@ def retrieve(query: str, k: int = 2, vectorstore=None) -> list[str]:
 def generate(query, retrieved_chunks, model) -> str:
 
     rules = """
-    Strict Grounding: Base your answers only on the provided retrieved policy information. Do not assume, speculate, or introduce external facts/knowledge not explicitly stated in the context.
-    No Hallucinations: Do not invent any rates, fees, properties, hours, or policies.
-    Parse Tables Thoroughly: Scan and analyze all structured markdown tables in the context carefully. Extract property-specific details (such as check-in/check-out times, parking fees, pet guidelines, etc.) from columns and rows corresponding to the specified hotel property (e.g., 'ASH-CHI Loop', 'ASH-MIA Brickell').
-    Handling Missing Information: If the retrieved context does not contain the answer, or if a property (like 'Austin North') is not mentioned in the documents, explicitly state that the policies do not contain this information. Guide the user to check the live property profile or contact the property team directly rather than guessing. Do not simply output a generic failure message if specific guidance is required.
-    Handle Property Specificity: AuroraStay policies are often property-specific. Ensure your answer clearly distinguishes rules when they vary by hotel location.
-    Factual and Objective Tone: Answer the user query in a neutral, professional, and direct manner. Avoid marketing jargon or welcoming hospitality conversational fluff (like \"We look forward to hosting you!\") to keep the output focused.
-    Handle Ambiguity & Conflicts: If the retrieved facts are insufficient to address the query completely, highlight what is missing rather than guessing. If there is any conflicting information within the context, state it clearly.
-    Completeness without Over-answering: Include all details necessary to fully answer the query (such as conditions, limits, or exceptions), but do not include unrelated information.
+     Base your answers only on the provided retrieved policy information. Do not assume, speculate, or introduce external facts/knowledge not explicitly stated in the context.
+     Do not invent any rates, fees, properties, hours, or policies.
+     Scan and analyze all structured markdown tables in the context carefully. Extract property-specific details (such as check-in/check-out times, parking fees, pet guidelines, etc.) from columns and rows corresponding to the specified hotel property (e.g., 'ASH-CHI Loop', 'ASH-MIA Brickell').
+     If the retrieved context does not contain the answer, or if a property (like 'Austin North') is not mentioned in the documents, explicitly state that the policies do not contain this information. Guide the user to check the live property profile or contact the property team directly rather than guessing. Do not simply output a generic failure message if specific guidance is required.
+     AuroraStay policies are often property-specific. Ensure your answer clearly distinguishes rules when they vary by hotel location.
+     Answer the user query in a neutral, professional, and direct manner. Avoid marketing jargon or welcoming hospitality conversational fluff (like \"We look forward to hosting you!\") to keep the output focused.
+     If the retrieved facts are insufficient to address the query completely, highlight what is missing rather than guessing. If there is any conflicting information within the context, state it clearly.
+     Include all details necessary to fully answer the query (such as conditions, limits, or exceptions), but do not include unrelated information.
     """
 
     prompt = f"""
